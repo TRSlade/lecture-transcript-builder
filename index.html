@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture Transcript Builder</title>
+<meta name="description" content="Transcribe a lecture video playing in another browser tab. Free, and runs entirely in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="app-header">
+    <div>
+      <h1>Lecture Transcript Builder</h1>
+      <p class="sub">Transcribe a Box lecture while it plays in another tab. Free, and everything runs in your browser: no audio or text is uploaded anywhere.</p>
+    </div>
+    <div id="model-pill" class="pill">Loading…</div>
+  </header>
+
+  <div id="browser-warning" class="banner banner-warn hidden">
+    Recording a tab needs <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on a computer.
+    In this browser you can still transcribe an audio or video file (see below).
+  </div>
+  <div id="error-banner" class="banner banner-error hidden"></div>
+  <div id="restore-banner" class="banner banner-info hidden">
+    <span>Restored your last transcript from this browser.</span>
+    <button id="restore-dismiss" class="btn btn-small" type="button">OK</button>
+  </div>
+
+  <section class="card">
+    <h2><span class="step">1</span> Name the lecture</h2>
+    <div class="field-row">
+      <label class="field field-wide">
+        <span>Lecture title</span>
+        <input id="title" type="text" placeholder="Lecture 3: Cell Division" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Course (optional)</span>
+        <input id="course" type="text" placeholder="BIO 101" autocomplete="off">
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span> Record the lecture tab</h2>
+    <ol class="howto">
+      <li>Open the Box video in <strong>another tab</strong> (don't press play yet).</li>
+      <li>Come back here and click <strong>Start transcribing</strong>.</li>
+      <li>In the pop-up, choose the <strong>Chrome Tab</strong> (Edge: <strong>Browser tab</strong>) list, pick the Box tab, make sure <strong>Also share tab audio</strong> is on, and click <strong>Share</strong>.</li>
+      <li>Play the video. You can watch it as normal; text shows up here about every 30 seconds.</li>
+      <li>When the lecture ends, click <strong>Stop</strong> here (or <strong>Stop sharing</strong> in the bar at the top of the Box tab). Keep this tab open until it finishes.</li>
+    </ol>
+    <div class="row">
+      <button id="record-btn" class="btn btn-primary btn-big" type="button">Start transcribing</button>
+      <span id="record-status" class="status">Not recording</span>
+    </div>
+    <div id="progress" class="progress hidden">
+      <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+      <span id="progress-text" class="status"></span>
+    </div>
+
+    <details class="more">
+      <summary>Already have the audio or video file? Transcribe it instead</summary>
+      <div id="drop-zone" class="drop-zone">
+        <button id="file-btn" class="btn" type="button">Choose file…</button>
+        <span class="status muted">.mp3, .m4a, .wav, .mp4, .webm — or drag &amp; drop it here</span>
+        <input id="file-input" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.mp4,.webm,.ogg,.flac,.aac" hidden>
+      </div>
+    </details>
+
+    <details class="more">
+      <summary>Accuracy &amp; speed settings</summary>
+      <label class="field">
+        <span>Whisper model</span>
+        <select id="model">
+          <option value="tiny">Fast (smallest download, less accurate)</option>
+          <option value="base" selected>Balanced (recommended)</option>
+          <option value="small">Most accurate (big download, needs a decent laptop)</option>
+        </select>
+      </label>
+      <p id="model-note" class="status muted"></p>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="step">3</span> Share the transcript</h2>
+      <span id="transcript-stats" class="status muted"></span>
+    </div>
+    <div class="row">
+      <button id="copy-btn" class="btn btn-primary" type="button">Copy text</button>
+      <button id="copy-html-btn" class="btn" type="button">Copy formatted</button>
+      <select id="format" aria-label="Download format"></select>
+      <button id="download-btn" class="btn" type="button">Download</button>
+    </div>
+    <div class="row">
+      <label class="checkbox-row">
+        <input id="timestamps" type="checkbox" checked>
+        <span>Show timestamps</span>
+      </label>
+      <span class="spacer"></span>
+      <button id="audio-btn" class="btn btn-small" type="button" disabled title="Save the captured audio so you can re-transcribe it later">Save audio (.wav)</button>
+      <button id="redo-btn" class="btn btn-small" type="button" disabled title="Run the captured audio through the selected model again">Re-transcribe</button>
+      <button id="new-btn" class="btn btn-small" type="button">New transcript</button>
+    </div>
+    <p class="status muted">Tip: "Copy formatted" pastes nicely into Google Docs, Word, or email. Download the web page and use Print → Save as PDF for a handout.</p>
+    <article id="preview" class="preview">
+      <p class="muted empty">Your transcript will appear here.</p>
+    </article>
+  </section>
+
+  <footer class="foot">
+    Speech recognition: OpenAI Whisper running locally via Transformers.js. The model (~75–600 MB) downloads once, then is cached by your browser.
+    Always spot-check names, numbers, and technical terms.
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
